@@ -63,7 +63,7 @@ import { type ContentBlock, InboundDelivery, messageThreadId } from "./inbound";
 import { AccessAdministration } from "./administration";
 import { SETTINGS_GRAMMAR, SETTING_HELP } from "./settings";
 import { DeliveryReporter } from "./delivery";
-import { SessionCardController, publishSessionStatus, removeSessionStatus, type SessionStatusSnapshot } from "./session-status";
+import { SessionCardController, formatContextUsage, publishSessionStatus, removeSessionStatus, type SessionStatusSnapshot } from "./session-status";
 import { RunLifecycle } from "./run-lifecycle";
 import { availableTopicName, topicName, TopicNameSync } from "./topic-name";
 import { handleSessionRename } from "./session-rename";
@@ -254,6 +254,8 @@ const THINKING_LEVELS: Record<string, true> = {
   high: true,
   xhigh: true,
 };
+/** Session commands executed by the owning session; `/session` is answered by the session card instead. */
+const LOCAL_SESSION_COMMANDS: ReadonlySet<string> = new Set(["stop", "context", "compact", "model", "thinking", "retry", "rename"]);
 
 /** Recover the exact Telegram responder for the agent turn that is about to start. */
 export function parseTelegramPromptTarget(prompt: string): PromptTarget | undefined {
@@ -1334,7 +1336,7 @@ export default function telegramExtension(pi: ExtensionAPI): void {
     options: { cardAction?: boolean } = {},
   ): Promise<boolean> {
     const { name: cmd, args } = parsed;
-    if (cmd !== "stop" && cmd !== "compact" && cmd !== "model" && cmd !== "thinking" && cmd !== "retry" && cmd !== "rename") return false;
+    if (!LOCAL_SESSION_COMMANDS.has(cmd)) return false;
     access = loadAccess(warn);
     if (access.dmPolicy === "disabled") return true;
 
@@ -1375,6 +1377,14 @@ export default function telegramExtension(pi: ExtensionAPI): void {
       else {
         const result = await outbound.retryFailed(chatId, msg.message_thread_id, { includeUncertain: args === "uncertain" });
         await commandReply(msg, `Recovered ${result.sent} delivery(s). Failed: ${result.failed}. Uncertain: ${result.uncertain}.${result.uncertain ? " Check the chat first; /retry uncertain may duplicate a message that already arrived." : ""}`, false);
+      }
+    } else if (cmd === "context") {
+      const ctx = owner ? sessionContextFor(msg) : undefined;
+      if (!owner) await commandReply(msg, "Pair this DM locally before using session commands.", false);
+      else if (!ctx) await commandReply(msg, "Run /context inside the omp session topic you want to inspect.", false);
+      else {
+        const model = ctx.model ?? ctx.models?.current?.();
+        await commandReply(msg, formatContextUsage(ctx.getContextUsage?.(), model ? `${model.provider}/${model.id}` : undefined), false);
       }
     } else if (cmd === "compact") {
       const ctx = owner ? sessionContextFor(msg) : undefined;

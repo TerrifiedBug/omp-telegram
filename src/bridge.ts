@@ -81,6 +81,7 @@ const COMMANDS: CommandSpec[] = [
   },
   { command: "session", description: "Show this omp session", scope: "session", help: ["/session — show and control this omp session"] },
   { command: "stop", description: "Abort this topic's omp task", scope: "session", help: ["/stop — abort this topic’s current task"] },
+  { command: "context", description: "Show this session's context usage", scope: "session", help: ["/context — show this session’s context window usage"] },
   { command: "compact", description: "Compact this session's context", scope: "session", help: ["/compact [focus] — compact this session’s context"] },
   { command: "model", description: "Show or change this session's model", scope: "session", help: ["/model [provider/id] — show or change this session’s model"] },
   { command: "thinking", description: "Show or change thinking level", scope: "session", help: ["/thinking [level] — show or change thinking level"] },
