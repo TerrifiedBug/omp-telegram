@@ -901,6 +901,7 @@ describe("bot command surface", () => {
     const help = calls.find((c) => c.method === "sendMessage" && String(c.payload.text ?? "").includes("/model"))?.payload.text as string;
     expect(help).toContain("/spawn new <branch>");
     expect(help).toContain("/thinking [level]");
+    expect(help).toContain("/context");
     expect(help).not.toContain("/switch");
   });
 });

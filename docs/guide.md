@@ -175,7 +175,7 @@ full menu is scoped to the paired owner's DM.
 
 With owner-DM topics enabled, the bridge creates one persistent **omp control**
 topic. Use it for `/spawn`, `/sessions`, `/cleanup`, `/status`, `/help`, and
-`/whoami`. Session topics accept `/session`, `/stop`, `/compact`, `/model`,
+`/whoami`. Session topics accept `/session`, `/stop`, `/context`, `/compact`, `/model`,
 `/thinking`, `/rename`, and `/retry`. A global command entered elsewhere posts its result
 in omp control and leaves a short redirect notice in the originating topic.
 
@@ -208,6 +208,7 @@ name and points to `/telegram topics names session`.
 | `/session` | Open the card for the one live omp session attached to this topic. |
 | `/cleanup` | Tidy the topics of exited (stale) sessions: **delete** them in a DM host, **close** (park, history kept) them in a forum supergroup. Live sessions and `omp control` are never touched. The bare command previews with a confirm button; the tap acts only on the previewed topics that are still stale, so it never deletes a topic that went stale after the preview or one that has since resumed. `/cleanup go` skips the preview and tidies all currently-stale topics. |
 | `/stop` | Abort the current task. Run it inside the omp topic to identify the owning session. |
+| `/context` | Show the owning session's context usage: tokens used, context window, percent, free tokens, and model. Suggests `/compact` at 80% or more. |
 | `/compact [focus]` | Compact the owning session's context while it is idle. Optional text focuses the summary. |
 | `/model [provider/id]` | Show a paged model picker, or switch directly to an authenticated model specification. |
 | `/thinking [level]` | Show a thinking-level picker, or set `inherit`, `off`, `minimal`, `low`, `medium`, `high`, or `xhigh`. |
@@ -726,7 +727,7 @@ starts a fresh session in a brand-new topic.
   card stays bound to its exact process, session ID, chat, topic, and message
   while that session is live. Each action rechecks those bindings at the bridge
   and again in the receiving session.
-- `/spawn`, `/sessions`, `/cleanup`, `/session`, `/stop`, `/compact`, `/model`,
+- `/spawn`, `/sessions`, `/cleanup`, `/session`, `/stop`, `/context`, `/compact`, `/model`,
   `/thinking`, `/retry`, and `/status` do not execute from ordinary group
   messages. Group policy grants prompt delivery and prompt-answer authority
   without granting operator control.

@@ -8,6 +8,7 @@ import type { TelegramCall } from "./control";
 import {
   SessionCardController,
   type SessionStatusSnapshot,
+  formatContextUsage,
   parseSessionCardCallbackId,
   publishSessionStatus,
 } from "./session-status";
@@ -224,5 +225,25 @@ describe("session cards", () => {
     expect(answers.some((call) => String(call.payload.text).includes("restricted"))).toBe(true);
     expect(answers.some((call) => String(call.payload.text).includes("stale"))).toBe(true);
     expect(answers.some((call) => String(call.payload.text).includes("exact session"))).toBe(true);
+  });
+});
+
+describe("formatContextUsage", () => {
+  test("reports used, window, percent, free tokens, and model", () => {
+    expect(formatContextUsage({ tokens: 45_123, contextWindow: 200_000 }, "anthropic/claude")).toBe(
+      "Context: 45,123 / 200,000 tokens (23%)\nFree: 154,877 tokens\nModel: anthropic/claude",
+    );
+  });
+
+  test("suggests /compact once usage is high", () => {
+    expect(formatContextUsage({ tokens: 170_000, contextWindow: 200_000 })).toBe(
+      "Context: 170,000 / 200,000 tokens (85%)\nFree: 30,000 tokens\nRun /compact [focus] to free space.",
+    );
+  });
+
+  test("clamps overflow and handles missing usage", () => {
+    expect(formatContextUsage({ tokens: 250_000, contextWindow: 200_000 })).toContain("(100%)\nFree: 0 tokens");
+    expect(formatContextUsage(undefined)).toBe("Context usage is not available for this session yet.");
+    expect(formatContextUsage({ tokens: 10, contextWindow: 0 })).toBe("Context usage is not available for this session yet.");
   });
 });

@@ -232,6 +232,25 @@ export function formatSessionCard(snapshot: SessionStatusSnapshot, now = Date.no
   ].join("\n");
 }
 
+const CONTEXT_COMPACT_HINT_PERCENT = 80;
+
+/** Reply text for `/context`: token usage against the model's context window. */
+export function formatContextUsage(
+  usage: { tokens: number; contextWindow: number } | undefined,
+  model?: string,
+): string {
+  if (!usage || !(usage.contextWindow > 0)) return "Context usage is not available for this session yet.";
+  const used = Math.max(0, usage.tokens);
+  const percent = Math.max(0, Math.min(100, Math.round((used * 100) / usage.contextWindow)));
+  const lines = [
+    `Context: ${used.toLocaleString("en-US")} / ${usage.contextWindow.toLocaleString("en-US")} tokens (${percent}%)`,
+    `Free: ${Math.max(0, usage.contextWindow - used).toLocaleString("en-US")} tokens`,
+    ...(model ? [`Model: ${model}`] : []),
+  ];
+  if (percent >= CONTEXT_COMPACT_HINT_PERCENT) lines.push("Run /compact [focus] to free space.");
+  return lines.join("\n");
+}
+
 function cardKeyboard(nonce: string): InlineKeyboard {
   return {
     inline_keyboard: [
